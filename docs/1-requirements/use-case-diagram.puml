@@ -1,0 +1,25 @@
+@startuml use-case-diagram
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Resident" as Resident
+actor "Security Guard" as Guard
+
+rectangle "Dorm Guest Pass" {
+  usecase "Request Guest Pass" as UC1
+  usecase "Cancel Guest Pass" as UC2
+  usecase "Check In Guest" as UC3
+  usecase "Check Out Guest" as UC4
+  usecase "View Guests Inside" as UC5
+}
+
+actor "SMS\nService" as Sms <<system>>
+
+Resident -- UC1
+Resident -- UC2
+Guard -- UC3
+Guard -- UC4
+Guard -- UC5
+UC1 -- Sms
+UC2 -- Sms
+@enduml
