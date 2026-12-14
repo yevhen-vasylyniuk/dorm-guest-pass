@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dorm Guest Pass</title>
+<style>
+  body { max-width: 420px; margin: 32px auto; padding: 0 16px; font: 16px/1.5 system-ui, sans-serif; color: #1c2733; }
+  label { display: block; margin-top: 12px; }
+  input, select, button { box-sizing: border-box; width: 100%; padding: 10px; font: inherit; border: 1px solid #8a97a5; border-radius: 6px; }
+  button { margin-top: 20px; border: 0; background: #1168bd; color: #fff; cursor: pointer; }
+  input.wrong { border: 2px solid #b3261e; }
+  #result { margin-top: 20px; padding: 12px; border-radius: 6px; white-space: pre-line; }
+  #result:empty { display: none; }
+  .ok { background: #e3f4e6; }
+  .refused { background: #fbe6e4; }
+</style>
+</head>
+<body>
+<h1>Перепустка для гостя</h1>
+<form id="form" novalidate>
+  <label>Мешканець (входу ще немає)
+    <select name="residentId">
+      <option value="1">1 — Анна, кімната 101</option>
+      <option value="2">2 — Петро, кімната 214</option>
+      <option value="3">3 — Ірина, виселилася</option>
+    </select>
+  </label>
+  <label>Ім'я гостя <input name="name" autocomplete="off"></label>
+  <label>Телефон гостя <input name="phone" type="tel" placeholder="+380XXXXXXXXX" autocomplete="off"></label>
+  <label>Номер документа гостя <input name="documentNumber" autocomplete="off"></label>
+  <label>Дата візиту <input name="visitDate" type="date"></label>
+  <button>Замовити перепустку</button>
+</form>
+<div id="result" role="status"></div>
+<script>
+  // Бізнес-правил тут немає: сторінка лише надсилає дані й показує відповідь API.
+  const form = document.getElementById("form");
+  const result = document.getElementById("result");
+
+  function describe(pass) {
+    return `${pass.guest.name}, ${pass.visitDate}, код ${pass.passCode}, статус ${pass.status}`;
+  }
+
+  function show(className, lines) {
+    result.className = className;
+    result.textContent = lines.join("\n");
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    for (const input of form.querySelectorAll(".wrong")) input.classList.remove("wrong");
+    const data = Object.fromEntries(new FormData(form));
+    data.residentId = Number(data.residentId);
+    try {
+      const response = await fetch("/guest-passes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      const answer = await response.json();
+      if (response.ok) {
+        show("ok", ["Перепустку оформлено.", describe(answer)]);
+      } else {
+        if (answer.field) form.elements[answer.field].classList.add("wrong");
+        show("refused", [answer.error, ...(answer.activePasses || []).map(describe)]);
+      }
+    } catch {
+      show("refused", ["Сервер не відповідає. Спробуйте ще раз."]);
+    }
+  });
+</script>
+</body>
+</html>

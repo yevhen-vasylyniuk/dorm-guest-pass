@@ -20,6 +20,20 @@ Dorm Guest Pass — невелика вебсистема перепусток �
 | 4 — Architecture | модель C4: system context і container views; одне архітектурне рішення (ADR) | [docs/4-architecture](docs/4-architecture/README.md) |
 | 5 — Build and check | код UC1, тести і порівняння коду з моделями | [docs/5-build](docs/5-build/README.md) |
 
+## Run the code
+
+Потрібен Python 3.10 або новіший, більше нічого встановлювати не треба.
+
+```bash
+python3 src/api.py
+```
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+Сторінка відкриється на http://localhost:8000. Подробиці й приклади запитів: [docs/5-build](docs/5-build/README.md).
+
 ## Business rules
 
 | # | Правило |
